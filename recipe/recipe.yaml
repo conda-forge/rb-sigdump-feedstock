@@ -1,0 +1,58 @@
+schema_version: 1
+
+context:
+  name: sigdump
+  version: "0.2.5"
+  ruby_min: "3.3"
+
+package:
+  name: rb-sigdump
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: bb706c1cce70458b285d2c3a57121e801ccb79f68be7f7377692eb40b5437242
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/sigdump.rb
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r sigdump -e 'exit 0'
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r sigdump -e 'exit 0'
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/sigdump
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE
+  summary: Setup signal handler which dumps backtrace of running threads and number of allocated objects per class.
+  documentation: https://www.rubydoc.info/gems/sigdump
+  repository: https://github.com/frsyuki/sigdump
+
+extra:
+  recipe-maintainers:
+    - oblute
+    - benhuff
+    - sodre
+    - conda-forge/ruby
